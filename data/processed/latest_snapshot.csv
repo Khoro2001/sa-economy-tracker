@@ -1,0 +1,13 @@
+indicator_key,indicator,category,unit,latest_date,latest_value,previous_date,previous_value,change,year_ago_value,change_12m,direction,assessment,summary
+cpi_inflation,CPI inflation,Inflation,% y/y,2026-10-31,5.2,2026-09-30,4.5,0.7,3.6,1.6,Up,Negative,"CPI inflation rose to 5.2% in October 2026, from 4.5% in September 2026."
+ppi_inflation,PPI inflation,Inflation,% y/y,2026-10-31,8.1238,2026-09-30,6.1836,1.9402,2.8856,5.2382,Up,Negative,"PPI inflation rose to 8.1% in October 2026, from 6.2% in September 2026."
+policy_rate,SARB policy (repo) rate,Interest rates,%,2026-12-31,7.25,2026-11-30,7.25,0.0,6.75,0.5,Flat,Neutral,SARB policy (repo) rate was unchanged at 7.25% in December 2026.
+prime_rate,Prime lending rate,Interest rates,%,2026-12-31,10.75,2026-11-30,10.75,0.0,10.25,0.5,Flat,Neutral,Prime lending rate was unchanged at 10.75% in December 2026.
+usd_zar,Rand per US dollar,Exchange rates,R,2026-12-31,17.4101,2026-11-30,16.9778,0.4324,16.8557,0.5545,Up,Negative,"Rand per US dollar rose to R17.41 in December 2026, from R16.98 in November 2026."
+eur_zar,Rand per euro,Exchange rates,R,2026-12-31,18.8944,2026-11-30,18.7721,0.1223,19.7266,-0.8323,Up,Negative,"Rand per euro rose to R18.89 in December 2026, from R18.77 in November 2026."
+gbp_zar,Rand per British pound,Exchange rates,R,2026-12-31,22.6386,2026-11-30,22.4698,0.1688,22.5384,0.1002,Up,Negative,"Rand per British pound rose to R22.64 in December 2026, from R22.47 in November 2026."
+pmi,Absa Purchasing Managers' Index,Business cycle,Index (50 = no change),2026-10-31,49.6408,2026-09-30,48.7351,0.9057,47.6821,1.9587,Up,Positive,"Absa Purchasing Managers' Index rose to 49.6 in October 2026, from 48.7 in September 2026."
+retail_sales,Real retail trade sales,Business cycle,Index 2019=100,2026-09-30,108.1278,2026-08-31,108.4315,-0.3037,105.1657,2.9621,Down,Negative,"Real retail trade sales fell to 108.1 in September 2026, from 108.4 in August 2026."
+manufacturing,Manufacturing production,Business cycle,Index 2015=100,2026-09-30,89.5,2026-08-31,89.5,0.0,93.0,-3.5,Flat,Neutral,Manufacturing production was unchanged at 89.5 in September 2026.
+leading_indicator,SARB composite leading indicator,Business cycle,Index 2019=100,2026-09-30,119.29,2026-08-31,119.6,-0.31,117.23,2.06,Down,Negative,"SARB composite leading indicator fell to 119.3 in September 2026, from 119.6 in August 2026."
+real_policy_rate,Real policy rate (repo minus CPI),Interest rates,%,2026-10-31,2.05,2026-09-30,2.75,-0.7,3.4,-1.35,Down,Neutral,"Real policy rate (repo minus CPI) fell to 2.05% in October 2026, from 2.75% in September 2026."

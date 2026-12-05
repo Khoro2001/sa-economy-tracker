@@ -1,0 +1,13 @@
+indicator_key,indicator,category,unit,sarb_code,published_frequency,monthly_aggregation,higher_is_better,sort_order
+cpi_inflation,CPI inflation,Inflation,% y/y,CPI1000F,Monthly,Month-end value,False,0
+ppi_inflation,PPI inflation,Inflation,% y/y,PPI1000F,Monthly,Month-end value,False,1
+policy_rate,SARB policy (repo) rate,Interest rates,%,MMRD002A,Daily,Month-end value,,2
+prime_rate,Prime lending rate,Interest rates,%,MMRD000A,Daily,Month-end value,,3
+usd_zar,Rand per US dollar,Exchange rates,R,EXCX135D,Daily,Month average,False,4
+eur_zar,Rand per euro,Exchange rates,R,EXCZ002D,Daily,Month average,False,5
+gbp_zar,Rand per British pound,Exchange rates,R,EXCZ001D,Daily,Month average,False,6
+pmi,Absa Purchasing Managers' Index,Business cycle,Index (50 = no change),DIFJ049B,Monthly,Month-end value,True,7
+retail_sales,Real retail trade sales,Business cycle,Index 2019=100,MAN5008F,Monthly,Month-end value,True,8
+manufacturing,Manufacturing production,Business cycle,Index 2015=100,MPR0000B,Monthly,Month-end value,True,9
+leading_indicator,SARB composite leading indicator,Business cycle,Index 2019=100,DIFN003A,Monthly,Month-end value,True,10
+real_policy_rate,Real policy rate (repo minus CPI),Interest rates,%,DERIVED,Monthly,Month-end value,,11
