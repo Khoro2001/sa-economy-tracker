@@ -116,6 +116,20 @@ driven by DAX measures.
 Column definitions: [docs/data_dictionary.md](docs/data_dictionary.md) ·
 Calculation rules and sources: [docs/methodology.md](docs/methodology.md)
 
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Data source | South African Reserve Bank (SARB) web API: inflation, interest rates, exchange rates, GDP |
+| Language | Python 3.12 |
+| Data processing | pandas, requests |
+| Testing | pytest |
+| Automation | GitHub Actions (weekly scheduled refresh) |
+| Dashboard | HTML, CSS and JavaScript with Chart.js and PapaParse, hosted on GitHub Pages |
+| BI | Power BI Project (PBIP): TMDL semantic model, PBIR report, DAX measures |
+
+---
+
 ## 📁 Project structure
 
 ```
