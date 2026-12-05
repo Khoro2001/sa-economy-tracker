@@ -72,7 +72,26 @@ def _assessment(change: float, ind: config.Indicator) -> str:
     return "Positive" if good else "Negative"
 
 
-def latest_snapshot(monthly: pd.DataFrame) -> pd.DataFrame:
+def _summary(ind: config.Indicator, latest, prev, latest_date, prev_date, as_of: pd.Timestamp) -> str:
+    month = latest_date.strftime("%B %Y")
+    when = f"so far in {month}" if latest_date > as_of else f"in {month}"
+    prev_when = prev_date.strftime("%B %Y")
+    change = latest - prev
+    if ind.unit == "R":  # Rand per foreign currency: a higher number means a weaker rand
+        currency = ind.name.replace("Rand per ", "the ")
+        if abs(change) < 1e-9:
+            return f"The rand was unchanged against {currency} at {_fmt(latest, ind)} {when}."
+        move = "weakened" if change > 0 else "strengthened"
+        return (f"The rand {move} against {currency}, averaging {_fmt(latest, ind)} {when} "
+                f"compared with {_fmt(prev, ind)} in {prev_when}.")
+    if abs(change) < 1e-9:
+        return f"{ind.name} was unchanged at {_fmt(latest, ind)} {when}."
+    verb = "rose" if change > 0 else "fell"
+    return f"{ind.name} {verb} to {_fmt(latest, ind)} {when}, from {_fmt(prev, ind)} in {prev_when}."
+
+
+def latest_snapshot(monthly: pd.DataFrame, as_of: str | None = None) -> pd.DataFrame:
+    as_of_ts = pd.Timestamp(as_of or config.END_DATE)
     rows = []
     for key, grp in monthly.groupby("indicator_key"):
         ind = BY_KEY[key]
@@ -84,16 +103,10 @@ def latest_snapshot(monthly: pd.DataFrame) -> pd.DataFrame:
         year_ago = s.get(latest_date - pd.offsets.MonthEnd(12), np.nan)
         change = latest - prev
         change_12m = latest - year_ago if pd.notna(year_ago) else np.nan
-        verb = "rose" if change > 0 else "fell" if change < 0 else "was unchanged"
-        month = latest_date.strftime("%B %Y")
-        if verb == "was unchanged":
-            summary = f"{ind.name} was unchanged at {_fmt(latest, ind)} in {month}."
-        else:
-            summary = (f"{ind.name} {verb} to {_fmt(latest, ind)} in {month}, "
-                       f"from {_fmt(prev, ind)} in {prev_date.strftime('%B %Y')}.")
+        summary = _summary(ind, latest, prev, latest_date, prev_date, as_of_ts)
         rows.append({
             "indicator_key": key, "indicator": ind.name, "category": ind.category, "unit": ind.unit,
-            "latest_date": latest_date.date(), "latest_value": round(latest, 4),
+            "latest_date": latest_date.date(), "is_month_to_date": bool(latest_date > as_of_ts), "latest_value": round(latest, 4),
             "previous_date": prev_date.date(), "previous_value": round(prev, 4),
             "change": round(change, 4), "year_ago_value": round(year_ago, 4) if pd.notna(year_ago) else None,
             "change_12m": round(change_12m, 4) if pd.notna(change_12m) else None,

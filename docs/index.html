@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>South African Economy Tracker</title>
+<meta name="description" content="Inflation, interest rates, the rand, GDP and business-cycle indicators for South Africa, from South African Reserve Bank data.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+  :root { --navy:#1F3A5F; --teal:#2A7F8E; --ink:#1F2933; --muted:#607080; --line:#E3E8EE; --bg:#F5F7FA;
+          --green:#2E9E5B; --red:#D64545; --amber:#E59A00; --grey:#7A8899; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--navy); color:#fff; padding:22px 32px 18px; }
+  header h1 { margin:0; font-size:24px; font-weight:600; }
+  header p { margin:6px 0 0; color:#C9D6E6; font-size:14px; }
+  main { max-width:1280px; margin:0 auto; padding:20px 24px 40px; }
+  .toolbar { display:flex; gap:8px; align-items:center; margin-bottom:16px; flex-wrap:wrap; font-size:13px; color:var(--muted); }
+  .toolbar button { font:inherit; font-size:13px; padding:6px 12px; border:1px solid #C9D3DD; background:#fff; border-radius:999px; cursor:pointer; color:var(--ink); }
+  .toolbar button.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .kpis { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .label { font-size:12px; color:var(--muted); }
+  .kpi .value { font-size:26px; font-weight:600; margin-top:4px; }
+  .kpi .delta { font-size:12px; margin-top:4px; color:var(--grey); }
+  .kpi .delta.Positive { color:var(--green); } .kpi .delta.Negative { color:var(--red); }
+  .kpi .when { font-size:11px; color:var(--muted); margin-top:2px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card h2 { margin:0 0 4px; font-size:15px; font-weight:600; color:var(--navy); }
+  .card .sub { font-size:12px; color:var(--muted); margin-bottom:10px; }
+  .chartbox { position:relative; height:280px; }
+  ul.changes { list-style:none; padding:0; margin:0; columns:2; column-gap:28px; }
+  ul.changes li { break-inside:avoid; padding:7px 0 7px 22px; border-bottom:1px solid var(--line); font-size:13px; position:relative; }
+  ul.changes li::before { position:absolute; left:2px; top:7px; font-weight:700; }
+  ul.changes li.Positive::before { content:"▲"; color:var(--green); } ul.changes li.Negative::before { content:"▼"; color:var(--red); }
+  ul.changes li.Neutral::before { content:"●"; color:var(--grey); font-size:10px; top:9px; }
+  #error { display:none; background:#FBE4E4; color:#9B2C2C; padding:12px 16px; border-radius:8px; margin-bottom:16px; }
+  footer { max-width:1280px; margin:0 auto; padding:0 24px 40px; font-size:13px; color:var(--muted); line-height:1.6; }
+  footer a { color:var(--teal); }
+  @media (max-width:1000px) { .kpis { grid-template-columns:repeat(3,1fr); } .grid2 { grid-template-columns:1fr; } ul.changes { columns:1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>South African Economy Tracker</h1>
+  <p>Inflation, interest rates, the rand, growth and the business cycle, from South African Reserve Bank data. <span id="refreshed"></span></p>
+</header>
+<main>
+  <div id="error"></div>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card" style="margin-bottom:12px">
+    <h2>What changed this month</h2>
+    <div class="sub">Green = good news for the economy, red = bad news, grey = neutral. Automatically written from the latest data.</div>
+    <ul class="changes" id="changes"></ul>
+  </section>
+
+  <div class="toolbar">Period:
+    <button data-y="3">3 years</button><button data-y="5" class="active">5 years</button>
+    <button data-y="10">10 years</button><button data-y="99">Since 2010</button>
+  </div>
+
+  <section class="grid2">
+    <div class="card"><h2>Inflation vs the policy rate</h2><div class="sub">CPI and PPI inflation (% year on year) against the SARB repo rate</div><div class="chartbox"><canvas id="cInfl"></canvas></div></div>
+    <div class="card"><h2>The rand</h2><div class="sub">Monthly average rand per US dollar, euro and pound (higher = weaker rand)</div><div class="chartbox"><canvas id="cFx"></canvas></div></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h2>Real GDP growth</h2><div class="sub">Year-on-year % change in real GDP, by quarter</div><div class="chartbox"><canvas id="cGdp"></canvas></div></div>
+    <div class="card"><h2>Growth by sector</h2><div class="sub" id="sectorSub">Year-on-year % change, latest quarter</div><div class="chartbox"><canvas id="cSector"></canvas></div></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h2>Business confidence (Absa PMI)</h2><div class="sub">Above 50 = manufacturing activity expanding; below 50 = contracting</div><div class="chartbox"><canvas id="cPmi"></canvas></div></div>
+    <div class="card"><h2>Activity indicators</h2><div class="sub">Retail sales, manufacturing production and the SARB leading indicator (index levels)</div><div class="chartbox"><canvas id="cAct"></canvas></div></div>
+  </section>
+</main>
+<footer>
+  <p>Data: <a href="https://www.resbank.co.za/">South African Reserve Bank</a> public web API (CPI and PPI from Stats SA; PMI from Absa/BER),
+  refreshed weekly by an automated pipeline. Exchange rates are monthly averages of daily rates; interest rates are month-end values;
+  the current month is month-to-date. Code: <a href="https://github.com/Khoro2001/sa-economy-tracker">github.com/Khoro2001/sa-economy-tracker</a>.
+  An independent portfolio project by Khoro2001, not affiliated with the SARB.</p>
+</footer>
+<script>
+const BASE = new URLSearchParams(location.search).get("data") || "https://raw.githubusercontent.com/Khoro2001/sa-economy-tracker/main/data/processed/";
+const C = { navy:"#1F3A5F", teal:"#2A7F8E", red:"#D64545", green:"#2E9E5B", amber:"#E59A00", grey:"#7A8899", blue:"#5B8DB8" };
+const load = n => new Promise((res, rej) => Papa.parse(BASE + n, { download:true, header:true, dynamicTyping:true, skipEmptyLines:true, complete:r => res(r.data), error:rej }));
+let monthly = [], gdp = [], snap = [], years = 5, charts = {};
+
+function series(key) { return monthly.filter(r => r.indicator_key === key).sort((a, b) => a.date < b.date ? -1 : 1); }
+function cutoff() { const d = new Date(); d.setFullYear(d.getFullYear() - years); return d.toISOString().slice(0, 10); }
+function fmt(v, unit, dec = 1) { if (v == null) return "–"; return unit === "R" ? "R" + v.toFixed(2) : unit.startsWith("%") ? v.toFixed(dec) + "%" : v.toFixed(dec); }
+const monthLabel = s => new Date(s).toLocaleDateString("en-ZA", { month: "short", year: "numeric" });
+
+function line(canvas, datasets, opts = {}) {
+  return new Chart(canvas, { type: "line", data: { labels: [], datasets: datasets.map(d => ({ pointRadius: 0, borderWidth: 2, tension: .15, ...d, data: [] })) },
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } },
+      scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { grace: "5%" } }, ...opts } });
+}
+
+function fill(chart, keys) {
+  const cut = cutoff();
+  const base = series(keys[0]).filter(r => r.date >= cut);
+  const labels = base.map(r => r.date);
+  chart.data.labels = labels.map(monthLabel);
+  keys.forEach((k, i) => {
+    if (k === "__50") { chart.data.datasets[i].data = labels.map(() => 50); return; }
+    const m = Object.fromEntries(series(k).map(r => [r.date, r.value]));
+    chart.data.datasets[i].data = labels.map(d => m[d] ?? null);
+  });
+  chart.update();
+}
+
+function renderCharts() {
+  fill(charts.infl, ["cpi_inflation", "ppi_inflation", "policy_rate"]);
+  fill(charts.fx, ["usd_zar", "eur_zar", "gbp_zar"]);
+  fill(charts.pmi, ["pmi", "__50"]);
+  fill(charts.act, ["retail_sales", "manufacturing", "leading_indicator"]);
+  const cut = cutoff();
+  const tot = gdp.filter(r => r.is_total === true || r.is_total === "True").filter(r => r.date >= cut && r.growth_yoy_pct != null);
+  charts.gdp.data.labels = tot.map(r => r.quarter_label);
+  charts.gdp.data.datasets[0].data = tot.map(r => r.growth_yoy_pct);
+  charts.gdp.data.datasets[0].backgroundColor = tot.map(r => r.growth_yoy_pct < 0 ? C.red : C.teal);
+  charts.gdp.update();
+}
+
+function renderStatic() {
+  const s = Object.fromEntries(snap.map(r => [r.indicator_key, r]));
+  const tot = gdp.filter(r => r.is_total === true || r.is_total === "True").filter(r => r.growth_yoy_pct != null);
+  const g = tot[tot.length - 1], gPrev = tot[tot.length - 2];
+  const tiles = [
+    ["CPI inflation", s.cpi_inflation, "%", 1], ["Repo rate", s.policy_rate, "%", 2], ["Real repo rate", s.real_policy_rate, "%", 2],
+    ["Rand per US dollar", s.usd_zar, "R", 2], ["Absa PMI", s.pmi, "idx", 1],
+  ];
+  kpis.innerHTML = tiles.map(([label, r, unit, dec]) => r ? `<div class="kpi"><div class="label">${label}</div>
+      <div class="value">${fmt(r.latest_value, unit, dec)}</div>
+      <div class="delta ${r.assessment}">${r.direction === "Flat" ? "No change" : (r.change > 0 ? "▲ " : "▼ ") + (unit === "R" ? "R" : "") + Math.abs(r.change).toFixed(dec) + (unit === "%" ? " pts" : "")} vs previous month</div>
+      <div class="when">${monthLabel(r.latest_date)}${r.is_month_to_date === true || r.is_month_to_date === "True" ? " (to date)" : ""}</div></div>` : "").join("")
+    + (g ? `<div class="kpi"><div class="label">Real GDP growth (y/y)</div><div class="value">${g.growth_yoy_pct.toFixed(1)}%</div>
+      <div class="delta ${g.growth_yoy_pct >= gPrev.growth_yoy_pct ? "Positive" : "Negative"}">${g.growth_yoy_pct >= gPrev.growth_yoy_pct ? "▲" : "▼"} from ${gPrev.growth_yoy_pct.toFixed(1)}% in ${gPrev.quarter_label}</div>
+      <div class="when">${g.quarter_label}</div></div>` : "");
+  changes.innerHTML = snap.map(r => `<li class="${r.assessment}">${r.summary}</li>`).join("");
+
+  const latestQ = g ? g.date : null;
+  const sec = gdp.filter(r => r.date === latestQ && !(r.is_total === true || r.is_total === "True") && r.growth_yoy_pct != null)
+                 .sort((a, b) => b.growth_yoy_pct - a.growth_yoy_pct);
+  sectorSub.textContent = `Year-on-year % change in real value added, ${g ? g.quarter_label : ""}`;
+  charts.sector = new Chart(cSector, { type: "bar",
+    data: { labels: sec.map(r => r.sector), datasets: [{ data: sec.map(r => r.growth_yoy_pct), backgroundColor: sec.map(r => r.growth_yoy_pct < 0 ? C.red : C.green) }] },
+    options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+}
+
+async function init() {
+  try { [monthly, gdp, snap] = await Promise.all([load("fact_monthly.csv"), load("fact_gdp_quarterly.csv"), load("latest_snapshot.csv")]); }
+  catch (e) { error.style.display = "block"; error.textContent = "Could not load the data: " + e; return; }
+  fetch(BASE + "run_metadata.json").then(r => r.json()).then(m => {
+    refreshed.textContent = "Data refreshed " + new Date(m.refreshed_at_utc).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }) + ".";
+  }).catch(() => {});
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  charts.infl = line(cInfl, [{ label: "CPI inflation", borderColor: C.red }, { label: "PPI inflation", borderColor: C.amber, borderDash: [4, 3] },
+                             { label: "Repo rate", borderColor: C.navy, stepped: true }]);
+  charts.fx = line(cFx, [{ label: "US dollar", borderColor: C.navy }, { label: "Euro", borderColor: C.teal }, { label: "British pound", borderColor: C.amber }]);
+  charts.pmi = line(cPmi, [{ label: "Absa PMI", borderColor: C.teal }, { label: "50 = no change", borderColor: C.red, borderDash: [5, 4], borderWidth: 1.5 }]);
+  charts.act = line(cAct, [{ label: "Retail sales", borderColor: C.teal }, { label: "Manufacturing", borderColor: C.amber }, { label: "Leading indicator", borderColor: C.navy }]);
+  charts.gdp = new Chart(cGdp, { type: "bar", data: { labels: [], datasets: [{ label: "Real GDP growth y/y %", data: [] }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 10 } } } } });
+  renderStatic();
+  renderCharts();
+  document.querySelectorAll(".toolbar button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".toolbar button").forEach(x => x.classList.toggle("active", x === b));
+    years = +b.dataset.y; renderCharts();
+  }));
+}
+init();
+</script>
+</body>
+</html>

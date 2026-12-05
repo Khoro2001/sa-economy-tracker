@@ -1,0 +1,16 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["dim_date", "dim_indicator", "fact_monthly", "fact_gdp_quarterly", "latest_snapshot"]
+
+ref table dim_date
+ref table dim_indicator
+ref table fact_monthly
+ref table fact_gdp_quarterly
+ref table latest_snapshot
+

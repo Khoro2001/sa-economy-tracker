@@ -49,8 +49,19 @@ def test_snapshot_summary_and_assessment():
         "indicator_key": ["cpi_inflation", "cpi_inflation", "pmi", "pmi"],
         "value": [4.5, 5.2, 48.0, 50.5],
     })
-    snap = transform.latest_snapshot(monthly).set_index("indicator_key")
+    snap = transform.latest_snapshot(monthly, as_of="2026-12-05").set_index("indicator_key")
     assert snap.loc["cpi_inflation", "summary"] == "CPI inflation rose to 5.2% in October 2026, from 4.5% in September 2026."
     assert snap.loc["cpi_inflation", "assessment"] == "Negative"   # higher inflation is bad
     assert snap.loc["pmi", "assessment"] == "Positive"            # higher PMI is good
     assert pd.isna(snap.loc["pmi", "change_12m"])  # no data a year earlier
+
+
+def test_rand_wording_and_month_to_date():
+    monthly = pd.DataFrame({
+        "date": pd.to_datetime(["2026-11-30", "2026-12-31"]),
+        "indicator_key": ["usd_zar", "usd_zar"], "value": [16.98, 17.41],
+    })
+    row = transform.latest_snapshot(monthly, as_of="2026-12-05").iloc[0]
+    assert row["summary"] == ("The rand weakened against the US dollar, averaging R17.41 so far in December 2026 "
+                              "compared with R16.98 in November 2026.")
+    assert row["is_month_to_date"]

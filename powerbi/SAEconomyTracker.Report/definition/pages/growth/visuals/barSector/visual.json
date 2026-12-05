@@ -1,0 +1,111 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "barSector",
+  "position": {
+    "x": 20,
+    "y": 412,
+    "z": 2000,
+    "width": 1240,
+    "height": 288,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_gdp_quarterly"
+                    }
+                  },
+                  "Property": "sector"
+                }
+              },
+              "queryRef": "fact_gdp_quarterly.sector",
+              "nativeQueryRef": "sector"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_gdp_quarterly"
+                    }
+                  },
+                  "Property": "Sector Growth Latest Quarter"
+                }
+              },
+              "queryRef": "fact_gdp_quarterly.Sector Growth Latest Quarter",
+              "nativeQueryRef": "Sector Growth Latest Quarter"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "fact_gdp_quarterly"
+                        }
+                      },
+                      "Property": "Sector Bar Colour"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Growth by sector in the latest quarter, % year on year'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

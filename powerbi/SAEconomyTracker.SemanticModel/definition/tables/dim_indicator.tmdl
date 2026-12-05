@@ -1,0 +1,80 @@
+table dim_indicator
+	lineageTag: b5a6acc2-ce7c-5baa-b598-40bf16525dae
+
+	column indicator_key
+		dataType: string
+		lineageTag: 4c13df61-56b9-509d-b5d1-49c2d687abeb
+		summarizeBy: none
+		sourceColumn: indicator_key
+
+		annotation SummarizationSetBy = User
+
+	column indicator
+		dataType: string
+		lineageTag: 893c5a73-3812-5555-b1fe-f30a3b01d39a
+		summarizeBy: none
+		sourceColumn: indicator
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column category
+		dataType: string
+		lineageTag: 2bf8086c-a22e-5530-a495-a513155fdb84
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	column unit
+		dataType: string
+		lineageTag: 042b6511-60d2-5fd0-99dd-b1e02d5dada1
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = User
+
+	column sarb_code
+		dataType: string
+		lineageTag: 44e571dc-a4e7-551d-a981-515e6a9f72b2
+		summarizeBy: none
+		sourceColumn: sarb_code
+
+		annotation SummarizationSetBy = User
+
+	column published_frequency
+		dataType: string
+		lineageTag: 75143c6a-1c6a-586f-b3e1-f7b9edb25a52
+		summarizeBy: none
+		sourceColumn: published_frequency
+
+		annotation SummarizationSetBy = User
+
+	column monthly_aggregation
+		dataType: string
+		lineageTag: 32d9d4a3-f1d7-5721-b056-96187d684a6f
+		summarizeBy: none
+		sourceColumn: monthly_aggregation
+
+		annotation SummarizationSetBy = User
+
+	column sort_order
+		dataType: int64
+		lineageTag: 30e3da39-4046-5a6b-89b1-a5d1cd8c7db4
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	partition dim_indicator = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-economy-tracker/main/data/processed/dim_indicator.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"indicator_key", "indicator", "category", "unit", "sarb_code", "published_frequency", "monthly_aggregation", "sort_order"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"indicator_key", type text}, {"indicator", type text}, {"category", type text}, {"unit", type text}, {"sarb_code", type text}, {"published_frequency", type text}, {"monthly_aggregation", type text}, {"sort_order", Int64.Type}}, "en-US")
+				in
+				    Typed
+

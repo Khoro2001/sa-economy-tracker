@@ -1,0 +1,192 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "tableChanges",
+  "position": {
+    "x": 20,
+    "y": 20,
+    "z": 0,
+    "width": 1240,
+    "height": 680,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latest_snapshot"
+                    }
+                  },
+                  "Property": "indicator"
+                }
+              },
+              "queryRef": "latest_snapshot.indicator",
+              "nativeQueryRef": "indicator"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latest_snapshot"
+                    }
+                  },
+                  "Property": "latest_date"
+                }
+              },
+              "queryRef": "latest_snapshot.latest_date",
+              "nativeQueryRef": "latest_date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latest_snapshot"
+                    }
+                  },
+                  "Property": "latest_value"
+                }
+              },
+              "queryRef": "latest_snapshot.latest_value",
+              "nativeQueryRef": "latest_value"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latest_snapshot"
+                    }
+                  },
+                  "Property": "previous_value"
+                }
+              },
+              "queryRef": "latest_snapshot.previous_value",
+              "nativeQueryRef": "previous_value"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latest_snapshot"
+                    }
+                  },
+                  "Property": "change"
+                }
+              },
+              "queryRef": "latest_snapshot.change",
+              "nativeQueryRef": "change"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latest_snapshot"
+                    }
+                  },
+                  "Property": "change_12m"
+                }
+              },
+              "queryRef": "latest_snapshot.change_12m",
+              "nativeQueryRef": "change_12m"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latest_snapshot"
+                    }
+                  },
+                  "Property": "direction"
+                }
+              },
+              "queryRef": "latest_snapshot.direction",
+              "nativeQueryRef": "direction"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latest_snapshot"
+                    }
+                  },
+                  "Property": "summary"
+                }
+              },
+              "queryRef": "latest_snapshot.summary",
+              "nativeQueryRef": "summary"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "latest_snapshot"
+                        }
+                      },
+                      "Property": "Assessment Colour"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "latest_snapshot.summary"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'What changed this month (green = good news, red = bad news)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

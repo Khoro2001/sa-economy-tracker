@@ -1,0 +1,103 @@
+table fact_gdp_quarterly
+	lineageTag: 737f7765-92fd-508b-af17-770ef481a6ae
+
+	measure 'GDP Growth YoY' = CALCULATE ( AVERAGE ( fact_gdp_quarterly[growth_yoy_pct] ), fact_gdp_quarterly[is_total] = TRUE () )
+		formatString: 0.0
+		lineageTag: e1b5eacb-4adc-5576-9065-55d7dbd5ac0e
+
+	measure 'Latest GDP Growth' = VAR d = CALCULATE ( MAX ( fact_gdp_quarterly[date] ), fact_gdp_quarterly[is_total] = TRUE (), NOT ISBLANK ( fact_gdp_quarterly[growth_yoy_pct] ), REMOVEFILTERS ( dim_date ) ) RETURN CALCULATE ( MAX ( fact_gdp_quarterly[growth_yoy_pct] ), fact_gdp_quarterly[is_total] = TRUE (), fact_gdp_quarterly[date] = d, REMOVEFILTERS ( dim_date ) )
+		formatString: 0.0
+		lineageTag: 5226947f-ef79-5dcf-9b1c-59910136b7f9
+
+	measure 'Sector Growth Latest Quarter' = VAR d = CALCULATE ( MAX ( fact_gdp_quarterly[date] ), fact_gdp_quarterly[is_total] = TRUE (), NOT ISBLANK ( fact_gdp_quarterly[growth_yoy_pct] ), REMOVEFILTERS ( dim_date ) ) RETURN CALCULATE ( AVERAGE ( fact_gdp_quarterly[growth_yoy_pct] ), fact_gdp_quarterly[is_total] = FALSE (), fact_gdp_quarterly[date] = d, REMOVEFILTERS ( dim_date ) )
+		formatString: 0.0
+		lineageTag: 805744c1-adfe-5c18-be4d-cd4d45fc3895
+
+	measure 'GDP Bar Colour' = IF ( [GDP Growth YoY] < 0, "#D64545", "#2A7F8E" )
+		lineageTag: 9407723b-4383-5bc6-9a23-590e603266a3
+
+	measure 'Sector Bar Colour' = IF ( [Sector Growth Latest Quarter] < 0, "#D64545", "#2E9E5B" )
+		lineageTag: 1a0556c3-1127-5e40-ab1b-32b56838cd9c
+
+	column date
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 42dc1c2d-9fd5-5814-b885-c2b3af4cc4b3
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column quarter_label
+		dataType: string
+		lineageTag: 17bd8d56-a1eb-5a4f-84d2-c95394742dc1
+		summarizeBy: none
+		sourceColumn: quarter_label
+		sortByColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column sector
+		dataType: string
+		lineageTag: 6316c8b0-8941-59de-9d45-af01b8906e6a
+		summarizeBy: none
+		sourceColumn: sector
+
+		annotation SummarizationSetBy = User
+
+	column is_total
+		dataType: boolean
+		lineageTag: 363dfe94-42ff-5c41-bfa8-e482557f35c1
+		summarizeBy: none
+		sourceColumn: is_total
+
+		annotation SummarizationSetBy = User
+
+	column real_gdp_rm
+		dataType: double
+		formatString: #,0
+		lineageTag: 569a50db-4e72-5ade-a1b6-e0250aa5fc50
+		summarizeBy: none
+		sourceColumn: real_gdp_rm
+
+		annotation SummarizationSetBy = User
+
+	column growth_yoy_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 4e43ea25-1f7d-5363-b933-41fc4b55fd6f
+		summarizeBy: none
+		sourceColumn: growth_yoy_pct
+
+		annotation SummarizationSetBy = User
+
+	column growth_qoq_saar_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 63b2498e-46d7-586f-a18e-f646d76d06b9
+		summarizeBy: none
+		sourceColumn: growth_qoq_saar_pct
+
+		annotation SummarizationSetBy = User
+
+	column share_of_gdp_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 5ebd5181-76cf-54c0-b943-c7a48d4eaab8
+		summarizeBy: none
+		sourceColumn: share_of_gdp_pct
+
+		annotation SummarizationSetBy = User
+
+	partition fact_gdp_quarterly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-economy-tracker/main/data/processed/fact_gdp_quarterly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"date", "quarter_label", "sector", "is_total", "real_gdp_rm", "growth_yoy_pct", "growth_qoq_saar_pct", "share_of_gdp_pct"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"quarter_label", type text}, {"sector", type text}, {"is_total", type logical}, {"real_gdp_rm", type number}, {"growth_yoy_pct", type number}, {"growth_qoq_saar_pct", type number}, {"share_of_gdp_pct", type number}}, "en-US")
+				in
+				    Typed
+

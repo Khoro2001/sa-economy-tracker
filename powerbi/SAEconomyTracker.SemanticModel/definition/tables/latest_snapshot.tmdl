@@ -1,0 +1,139 @@
+table latest_snapshot
+	lineageTag: 19d1d866-d741-50b7-890c-a135333e09b2
+
+	measure 'Latest CPI Inflation' = CALCULATE ( MAX ( latest_snapshot[latest_value] ), latest_snapshot[indicator_key] = "cpi_inflation" )
+		formatString: 0.00
+		lineageTag: e396f258-28df-5d27-8e13-680bfbd1440d
+
+	measure 'Latest Repo Rate' = CALCULATE ( MAX ( latest_snapshot[latest_value] ), latest_snapshot[indicator_key] = "policy_rate" )
+		formatString: 0.00
+		lineageTag: 766ff683-dc75-5ec8-b6f6-ed11cbf00e6a
+
+	measure 'Latest Real Repo Rate' = CALCULATE ( MAX ( latest_snapshot[latest_value] ), latest_snapshot[indicator_key] = "real_policy_rate" )
+		formatString: 0.00
+		lineageTag: a5f87ffa-9abd-5a1e-a303-f5e5f00cd14a
+
+	measure 'Latest USD ZAR' = CALCULATE ( MAX ( latest_snapshot[latest_value] ), latest_snapshot[indicator_key] = "usd_zar" )
+		formatString: 0.00
+		lineageTag: 40fe7b12-7f47-569c-adf9-d9474a38533d
+
+	measure 'Latest PMI' = CALCULATE ( MAX ( latest_snapshot[latest_value] ), latest_snapshot[indicator_key] = "pmi" )
+		formatString: 0.00
+		lineageTag: 1e0e2fc8-469f-5131-8cf3-9eede5d563f4
+
+	measure 'Assessment Colour' = SWITCH ( SELECTEDVALUE ( latest_snapshot[assessment] ), "Positive", "#E3F4EA", "Negative", "#FBE4E4", "#F0F2F5" )
+		lineageTag: d79219c8-7567-5c2a-9fbc-099768d9b3e4
+
+	column indicator_key
+		dataType: string
+		lineageTag: fc93c7a6-dc6c-5c16-9a9d-27d261891737
+		summarizeBy: none
+		sourceColumn: indicator_key
+
+		annotation SummarizationSetBy = User
+
+	column indicator
+		dataType: string
+		lineageTag: 8b06c282-f020-523e-944d-3015fd90ba86
+		summarizeBy: none
+		sourceColumn: indicator
+
+		annotation SummarizationSetBy = User
+
+	column category
+		dataType: string
+		lineageTag: d180a68c-4e77-5c06-8697-8643fb87fe26
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	column unit
+		dataType: string
+		lineageTag: 02bff427-c9e9-5fda-a27b-4d688e13f33c
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = User
+
+	column latest_date
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 379c891f-f115-59e9-a699-a2de20bdd9b4
+		summarizeBy: none
+		sourceColumn: latest_date
+
+		annotation SummarizationSetBy = User
+
+	column latest_value
+		dataType: double
+		formatString: 0.00
+		lineageTag: a8348278-890f-5113-a0a2-ee9c209ac17d
+		summarizeBy: none
+		sourceColumn: latest_value
+
+		annotation SummarizationSetBy = User
+
+	column previous_value
+		dataType: double
+		formatString: 0.00
+		lineageTag: fba93cfc-4e3f-573e-8152-5e0233cd66f5
+		summarizeBy: none
+		sourceColumn: previous_value
+
+		annotation SummarizationSetBy = User
+
+	column change
+		dataType: double
+		formatString: 0.00
+		lineageTag: d2b6fc38-36d4-5e79-a893-fe5c3cc01795
+		summarizeBy: none
+		sourceColumn: change
+
+		annotation SummarizationSetBy = User
+
+	column change_12m
+		dataType: double
+		formatString: 0.00
+		lineageTag: 5071c80a-a87d-5370-8176-6172d0dadcd6
+		summarizeBy: none
+		sourceColumn: change_12m
+
+		annotation SummarizationSetBy = User
+
+	column direction
+		dataType: string
+		lineageTag: c79a750c-d357-5da0-9c56-2fc4e41c8a20
+		summarizeBy: none
+		sourceColumn: direction
+
+		annotation SummarizationSetBy = User
+
+	column assessment
+		dataType: string
+		lineageTag: e476da79-902c-5d59-850b-5f21dfd865f5
+		summarizeBy: none
+		sourceColumn: assessment
+
+		annotation SummarizationSetBy = User
+
+	column summary
+		dataType: string
+		lineageTag: 4705bcbb-79a5-56ce-8fc3-5cc41e378d7e
+		summarizeBy: none
+		sourceColumn: summary
+
+		annotation SummarizationSetBy = User
+
+	partition latest_snapshot = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-economy-tracker/main/data/processed/latest_snapshot.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"indicator_key", "indicator", "category", "unit", "latest_date", "latest_value", "previous_value", "change", "change_12m", "direction", "assessment", "summary"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"indicator_key", type text}, {"indicator", type text}, {"category", type text}, {"unit", type text}, {"latest_date", type date}, {"latest_value", type number}, {"previous_value", type number}, {"change", type number}, {"change_12m", type number}, {"direction", type text}, {"assessment", type text}, {"summary", type text}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,12 @@
+relationship abcddfa8-9b58-5bb7-8a9c-862703516a02
+	fromColumn: fact_monthly.date
+	toColumn: dim_date.date
+
+relationship 73e56ed5-d0f0-5efd-923c-718094f68f5a
+	fromColumn: fact_monthly.indicator_key
+	toColumn: dim_indicator.indicator_key
+
+relationship 24149653-2d0d-57a4-9d01-06abfc49bcd2
+	fromColumn: fact_gdp_quarterly.date
+	toColumn: dim_date.date
+

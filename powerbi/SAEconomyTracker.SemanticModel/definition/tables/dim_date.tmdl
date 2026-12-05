@@ -1,0 +1,74 @@
+table dim_date
+	lineageTag: 74b1a08c-1162-5d40-9298-ce3d3efa5d34
+
+	column date
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: ee7f39f3-cd9b-52d8-9b30-186f82dc8024
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: c1be5182-76b1-5e61-b447-67799d15965b
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column quarter
+		dataType: string
+		lineageTag: 4e331a19-f0e5-5ba5-8eda-deba8bf8ec25
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = User
+
+	column month_number
+		dataType: int64
+		lineageTag: 7f5c28df-fac9-553c-aeba-06d630c1f1c5
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = User
+
+	column month_name
+		dataType: string
+		lineageTag: afdf13f0-ad15-5125-a203-3e2ca9def110
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = User
+
+	column year_month
+		dataType: string
+		lineageTag: b7bf4613-2b91-5b70-b751-9bef47b2aaba
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = User
+
+	column month_label
+		dataType: string
+		lineageTag: 4d502211-7765-5f91-ab4d-f784b21dde50
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: date
+
+		annotation SummarizationSetBy = User
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-economy-tracker/main/data/processed/dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"date", "year", "quarter", "month_number", "month_name", "year_month", "month_label"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"year", Int64.Type}, {"quarter", type text}, {"month_number", Int64.Type}, {"month_name", type text}, {"year_month", type text}, {"month_label", type text}}, "en-US")
+				in
+				    Typed
+

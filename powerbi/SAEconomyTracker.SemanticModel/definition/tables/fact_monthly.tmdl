@@ -1,0 +1,97 @@
+table fact_monthly
+	lineageTag: 875da5c4-c01f-5e62-b072-2de9a1fd21f3
+
+	measure Value = AVERAGE ( fact_monthly[value] )
+		formatString: 0.00
+		lineageTag: c4dcbb00-d862-549d-b13e-812d4f0aac5d
+
+	measure 'CPI Inflation' = CALCULATE ( [Value], dim_indicator[indicator_key] = "cpi_inflation" )
+		formatString: 0.00
+		lineageTag: 42a1ba58-8d1d-5c4e-95ee-b3afa204a993
+
+	measure 'PPI Inflation' = CALCULATE ( [Value], dim_indicator[indicator_key] = "ppi_inflation" )
+		formatString: 0.00
+		lineageTag: b584f5e4-6809-5b76-8e53-76c12e11b0e1
+
+	measure 'Repo Rate' = CALCULATE ( [Value], dim_indicator[indicator_key] = "policy_rate" )
+		formatString: 0.00
+		lineageTag: bbf310ef-49a2-582c-ad2f-ac7a7a63d6ba
+
+	measure 'Prime Rate' = CALCULATE ( [Value], dim_indicator[indicator_key] = "prime_rate" )
+		formatString: 0.00
+		lineageTag: 6d5da440-9dd6-5d8d-a0fe-0b3262460376
+
+	measure 'Real Repo Rate' = CALCULATE ( [Value], dim_indicator[indicator_key] = "real_policy_rate" )
+		formatString: 0.00
+		lineageTag: 28a48e98-b608-5589-b6a8-69d0f4f5c40d
+
+	measure 'USD ZAR' = CALCULATE ( [Value], dim_indicator[indicator_key] = "usd_zar" )
+		formatString: 0.00
+		lineageTag: 665b0df4-b469-5e5f-99aa-851d5bf15ec0
+
+	measure 'EUR ZAR' = CALCULATE ( [Value], dim_indicator[indicator_key] = "eur_zar" )
+		formatString: 0.00
+		lineageTag: 4d23922c-2bbf-5f09-8b29-a68cab51db4c
+
+	measure 'GBP ZAR' = CALCULATE ( [Value], dim_indicator[indicator_key] = "gbp_zar" )
+		formatString: 0.00
+		lineageTag: 64e15f58-e16c-5106-866a-bf19eba19bae
+
+	measure PMI = CALCULATE ( [Value], dim_indicator[indicator_key] = "pmi" )
+		formatString: 0.00
+		lineageTag: fc834edc-a6f5-5d98-bc3f-09dfecf233d0
+
+	measure 'Retail Sales' = CALCULATE ( [Value], dim_indicator[indicator_key] = "retail_sales" )
+		formatString: 0.00
+		lineageTag: eb313cc7-4d4c-534b-a893-f45e6189ce80
+
+	measure Manufacturing = CALCULATE ( [Value], dim_indicator[indicator_key] = "manufacturing" )
+		formatString: 0.00
+		lineageTag: 07378962-a249-5e5f-a247-42072fdef21c
+
+	measure 'Leading Indicator' = CALCULATE ( [Value], dim_indicator[indicator_key] = "leading_indicator" )
+		formatString: 0.00
+		lineageTag: a85a661a-ccbd-53f4-98b8-03d23fba8712
+
+	measure 'PMI Neutral Line' = IF ( NOT ISBLANK ( [PMI] ), 50 )
+		formatString: 0
+		lineageTag: 7d1d857d-1f55-5396-8b11-73c56ebc7058
+
+	column date
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 354959d6-7532-5015-a1c4-bdec08ef5a8e
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column indicator_key
+		dataType: string
+		lineageTag: ee202f2e-06d3-53df-a382-00d0279589fc
+		summarizeBy: none
+		sourceColumn: indicator_key
+
+		annotation SummarizationSetBy = User
+
+	column value
+		dataType: double
+		formatString: 0.00
+		lineageTag: b71beaa9-9ea2-5a89-abaa-a73e6a033582
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+	partition fact_monthly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-economy-tracker/main/data/processed/fact_monthly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"date", "indicator_key", "value"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"indicator_key", type text}, {"value", type number}}, "en-US")
+				in
+				    Typed
+

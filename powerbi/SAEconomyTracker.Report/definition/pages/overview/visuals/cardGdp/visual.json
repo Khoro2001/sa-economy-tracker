@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "cardGdp",
+  "position": {
+    "x": 1106,
+    "y": 16,
+    "z": 6000,
+    "width": 154,
+    "height": 64,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_gdp_quarterly"
+                    }
+                  },
+                  "Property": "Latest GDP Growth"
+                }
+              },
+              "queryRef": "fact_gdp_quarterly.Latest GDP Growth",
+              "nativeQueryRef": "Latest GDP Growth"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'GDP growth y/y %'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

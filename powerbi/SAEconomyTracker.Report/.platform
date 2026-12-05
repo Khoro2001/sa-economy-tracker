@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "SAEconomyTracker"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d9bafb1b-2704-5d7c-a1a0-d820c33d8f78"
+  }
+}
